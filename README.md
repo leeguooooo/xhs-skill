@@ -79,14 +79,14 @@ node ./skills/xhs-skill/scripts/verify_publish_payload.mjs \
   --json
 ```
 
-3. 内容审核门禁（分层规则 + AI；不通过禁止发布）：
+3. 内容审核门禁（不通过禁止发布）。默认只在本机按规则检查。换成 `--ai-provider openai` 会把没发布的标题、正文、标签、来源和图片（默认最多 3 张）发给 OpenAI，确定要发才用：
 
 ```bash
 node ./skills/xhs-skill/scripts/review_publish_payload.mjs \
   --in ./data/publish_payload.json \
   --policy ./skills/xhs-skill/config/review_policy.json \
   --taxonomy ./skills/xhs-skill/config/review_taxonomy.json \
-  --ai-provider auto \
+  --ai-provider none \
   --require-ai off \
   --mode hot \
   --json
@@ -113,7 +113,7 @@ node ./skills/xhs-skill/scripts/review_publish_payload.mjs \
 
 - 不承诺“100% 不被识别为 AI”，目标是显著降低风险。
 - 文案必须通过 `anti_ai` 门禁：需要个人视角、具体事实信号（数字/日期/来源提及），并规避模板腔。
-- 发布前必须通过 `review_publish_payload` 审核门禁（`decision=pass`）；默认是规则 + AI 分层审核，输出 `risk_path`、标准化证据和 `review_queue` 信息。
+- 发布前必须通过 `review_publish_payload` 审核门禁（`decision=pass`）；默认只用本机规则，AI 复核要自己打开，输出 `risk_path`、标准化证据和 `review_queue` 信息。
 - 文案来源必须可追溯：`source.evidence_snippet` + `source.key_facts` 必填。
 - 禁止自动把 `#标签` 直接拼进正文冒充话题。
 - 标签和 `post.real_topics` 都必须来自真实话题池 `data/tag_registry.json`（建议每日更新），禁止自造标签。
@@ -156,8 +156,8 @@ node ./skills/xhs-skill/scripts/verify_login.mjs --cookies <xhs.json> --current-
 # 发布门禁（热点）
 node ./skills/xhs-skill/scripts/verify_publish_payload.mjs --in <payload.json> --policy ./skills/xhs-skill/config/verify_publish_policy.json --tag-registry ./data/tag_registry.json --min-registry-tags 12 --require-source-evidence on --strict-anti-ai on --mode hot --json
 
-# 内容审核门禁（分层规则 + AI）
-node ./skills/xhs-skill/scripts/review_publish_payload.mjs --in <payload.json> --policy ./skills/xhs-skill/config/review_policy.json --taxonomy ./skills/xhs-skill/config/review_taxonomy.json --ai-provider auto --require-ai off --mode hot --json
+# 内容审核门禁（默认只在本机检查）
+node ./skills/xhs-skill/scripts/review_publish_payload.mjs --in <payload.json> --policy ./skills/xhs-skill/config/review_policy.json --taxonomy ./skills/xhs-skill/config/review_taxonomy.json --ai-provider none --require-ai off --mode hot --json
 
 # 仓库约束检查（防回退）
 npm run check:constraints
