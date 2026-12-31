@@ -87,7 +87,8 @@ Usage:
   node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--taxonomy ./skills/xhs-skill/config/review_taxonomy.json]
   node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--ai-provider none|openai] [--require-ai on|off]
 
---ai-provider openai 会把标题、正文、标签、来源和最多 3 张图片发给 OpenAI（或 OPENAI_BASE_URL 指向的服务）。
+--ai-provider openai 会把标题、正文、标签、来源和图片（默认最多 3 张）发给 OpenAI，
+或者 OPENAI_BASE_URL、review_policy.json 里 ai.base_url 指向的服务。
 默认 none，只在本机按规则检查。环境里有 OPENAI_API_KEY 也不会自动发送。
 `;
 }

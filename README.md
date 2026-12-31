@@ -79,7 +79,7 @@ node ./skills/xhs-skill/scripts/verify_publish_payload.mjs \
   --json
 ```
 
-3. 内容审核门禁（不通过禁止发布）。默认只在本机按规则检查。换成 `--ai-provider openai` 会把没发布的标题、正文、标签、来源和最多 3 张图片发给 OpenAI，确定要发才用：
+3. 内容审核门禁（不通过禁止发布）。默认只在本机按规则检查。换成 `--ai-provider openai` 会把没发布的标题、正文、标签、来源和图片（默认最多 3 张）发给 OpenAI，确定要发才用：
 
 ```bash
 node ./skills/xhs-skill/scripts/review_publish_payload.mjs \

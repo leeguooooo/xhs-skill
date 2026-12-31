@@ -227,8 +227,8 @@ node ./scripts/review_publish_payload.mjs --in ./data/publish_payload.json --pol
 
    AI 复核是可选的，会把**还没发布的内容发给 OpenAI**：
 
-   - 发什么：主题、标题、正文、标签、来源信息、规则检查的结果，还有最多 3 张图片（不想发图片，把 `review_policy.json` 里的 `ai.send_images` 改成 `false`）。
-   - 发给谁：`https://api.openai.com/v1`。设了 `OPENAI_BASE_URL` 就发给它指向的服务。用的是用户自己的 `OPENAI_API_KEY`，费用算在这个 key 上。
+   - 发什么：主题、标题、正文、标签、来源信息、规则检查的结果，还有图片，默认最多 3 张（张数看 `review_policy.json` 里的 `ai.max_images`；不想发图片，把 `ai.send_images` 改成 `false`）。
+   - 发给谁：先看环境变量 `OPENAI_BASE_URL`，没设就看 `review_policy.json` 里的 `ai.base_url`，默认是 `https://api.openai.com/v1`。告诉用户这次实际会发到的地址。用的是用户自己的 `OPENAI_API_KEY`，费用算在这个 key 上。
    - 先把上面两条告诉用户，用户这次明确同意了，才把 `none` 换成 `openai`。环境里有 key 不算同意，不要替用户选。
 
 4. 只有当校验和审核结果都 `ok=true` 才允许进入发布页点击“发布/提交”。

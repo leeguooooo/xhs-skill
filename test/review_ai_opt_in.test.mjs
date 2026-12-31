@@ -6,8 +6,9 @@ import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { fileURLToPath } from 'node:url';
 
-const SCRIPT = new URL('../skills/xhs-skill/scripts/review_publish_payload.mjs', import.meta.url).pathname;
+const SCRIPT = fileURLToPath(new URL('../skills/xhs-skill/scripts/review_publish_payload.mjs', import.meta.url));
 
 // 跑一次审核，返回假的 OpenAI 收到的请求
 async function received(args, policy) {
