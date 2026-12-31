@@ -46,7 +46,7 @@ const DEFAULT_POLICY = {
     min_key_facts_count: 2,
   },
   ai: {
-    provider: 'auto',
+    provider: 'none',
     base_url: 'https://api.openai.com/v1',
     model: 'gpt-4o-mini',
     temperature: 0,
@@ -85,7 +85,10 @@ Usage:
   node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--mode hot] [--json]
   node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--policy ./skills/xhs-skill/config/review_policy.json]
   node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--taxonomy ./skills/xhs-skill/config/review_taxonomy.json]
-  node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--ai-provider auto|openai|none] [--require-ai on|off]
+  node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> [--ai-provider none|openai] [--require-ai on|off]
+
+--ai-provider openai 会把标题、正文、标签、来源和最多 3 张图片发给 OpenAI（或 OPENAI_BASE_URL 指向的服务）。
+默认 none，只在本机按规则检查。环境里有 OPENAI_API_KEY 也不会自动发送。
 `;
 }
 
@@ -615,13 +618,10 @@ function sanitizeAiJson(json, taxonomyIndex) {
 }
 
 async function callOpenAiReview({ collected, policy, mode, ruleLayer, taxonomyIndex, requestedProvider, requireAi }) {
-  const providerRaw = str(requestedProvider || policy?.ai?.provider || 'auto').toLowerCase();
   const openAiKey = str(process.env.OPENAI_API_KEY);
 
-  let provider = providerRaw;
-  if (provider === 'auto') {
-    provider = openAiKey ? 'openai' : 'none';
-  }
+  // 只有明确写了 openai 才外发。环境里有 key 不算同意，旧命令里的 auto 也不外发。
+  const provider = requestedProvider === 'auto' ? 'none' : requestedProvider;
 
   if (provider === 'none') {
     return {
@@ -983,7 +983,7 @@ async function main(argv) {
       mode: { type: 'string', default: 'normal' },
       policy: { type: 'string', default: DEFAULT_POLICY_PATH },
       taxonomy: { type: 'string', default: DEFAULT_TAXONOMY_PATH },
-      'ai-provider': { type: 'string', default: 'auto' },
+      'ai-provider': { type: 'string' },
       'require-ai': { type: 'string', default: 'off' },
       json: { type: 'boolean', default: true },
       help: { type: 'boolean', default: false },
@@ -1010,7 +1010,7 @@ async function main(argv) {
   const taxonomyIndex = buildTaxonomyIndex(loadedTaxonomy.value);
   const policy = deepMerge(DEFAULT_POLICY, loadedPolicy.overrides || {});
   const requireAi = parseToggle(values['require-ai'], false);
-  const requestedProvider = str(values['ai-provider'] || policy?.ai?.provider || 'auto').toLowerCase();
+  const requestedProvider = str(values['ai-provider'] || policy?.ai?.provider || 'none').toLowerCase();
 
   const collected = collectPayload(payload);
   const ruleLayer = buildRuleLayer(collected, policy, mode, taxonomyIndex);

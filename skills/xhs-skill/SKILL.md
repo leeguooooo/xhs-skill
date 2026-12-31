@@ -11,7 +11,7 @@ metadata: {"openclaw":{"emoji":"📌","stage":"workflow"}}
 - 所有浏览器交互（打开页面/点击/输入/上传/截图/登录/导出）全部委托 `agent-browser-stealth`。
 - 禁止在本仓库编写/维护发布编排脚本（如 `publish_from_payload`）；发布动作必须在会话中由 `agent-browser-stealth` 执行。
 - 禁止使用 `agent-browser`（旧通道禁用，统一使用 `agent-browser-stealth`）。
-- 所有敏感数据（cookies、导出文件、截图）只落地在本机 `data/` 目录，不要粘贴到聊天里。
+- 所有敏感数据（cookies、导出文件、截图）只落地在本机 `data/` 目录，不要粘贴到聊天里。唯一会把笔记内容发给第三方的是可选的 AI 复核，要用户同意，见 B 节。
 
 执行硬约束（稳定性）：
 
@@ -219,11 +219,17 @@ node ./scripts/verify_publish_payload.mjs --in ./data/publish_payload.json --pol
 node ./scripts/verify_publish_payload.mjs --in ./data/publish_payload.json --policy ./config/verify_publish_policy.json --tag-registry ./data/tag_registry.json --min-registry-tags 12 --require-source-evidence on --strict-anti-ai on --mode hot --json
 ```
 
-3. 发布前必须执行内容审核脚本（分层规则 + AI）：
+3. 发布前必须执行内容审核脚本。默认只在本机按规则检查，不联网：
 
 ```bash
-node ./scripts/review_publish_payload.mjs --in ./data/publish_payload.json --policy ./config/review_policy.json --taxonomy ./config/review_taxonomy.json --ai-provider auto --require-ai off --mode hot --json
+node ./scripts/review_publish_payload.mjs --in ./data/publish_payload.json --policy ./config/review_policy.json --taxonomy ./config/review_taxonomy.json --ai-provider none --require-ai off --mode hot --json
 ```
+
+   AI 复核是可选的，会把**还没发布的内容发给 OpenAI**：
+
+   - 发什么：主题、标题、正文、标签、来源信息、规则检查的结果，还有最多 3 张图片（不想发图片，把 `review_policy.json` 里的 `ai.send_images` 改成 `false`）。
+   - 发给谁：`https://api.openai.com/v1`。设了 `OPENAI_BASE_URL` 就发给它指向的服务。用的是用户自己的 `OPENAI_API_KEY`，费用算在这个 key 上。
+   - 先把上面两条告诉用户，用户这次明确同意了，才把 `none` 换成 `openai`。环境里有 key 不算同意，不要替用户选。
 
 4. 只有当校验和审核结果都 `ok=true` 才允许进入发布页点击“发布/提交”。
    校验策略在 `./config/verify_publish_policy.json`，审核策略在 `./config/review_policy.json`，分层风险路径在 `./config/review_taxonomy.json`。
@@ -455,7 +461,7 @@ P2：回归用例（每日 smoke，手工执行）：
 - `node ./bin/xhs-skill.mjs cookies status --in <cookiesJsonPath>`
 - `node ./bin/xhs-skill.mjs cookies to-header --in <cookiesJsonPath>`
 - `node ./scripts/verify_publish_payload.mjs --in <payloadJsonPath> --policy ./config/verify_publish_policy.json --tag-registry ./data/tag_registry.json --min-registry-tags 12 --require-source-evidence on --strict-anti-ai on [--mode hot]`
-- `node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> --policy ./config/review_policy.json --taxonomy ./config/review_taxonomy.json --ai-provider auto --require-ai off [--mode hot]`
+- `node ./scripts/review_publish_payload.mjs --in <payloadJsonPath> --policy ./config/review_policy.json --taxonomy ./config/review_taxonomy.json --ai-provider none --require-ai off [--mode hot]`
 
 ## D. 轻量发版流程（维护者）
 
